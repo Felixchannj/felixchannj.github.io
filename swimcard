@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游泳月卡长期记录器</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f5f7fb;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+
+    .card {
+      max-width: 560px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 26px;
+      margin: 0 0 10px;
+      text-align: center;
+    }
+
+    .today {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .label {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      font-size: 18px;
+      border: 1px solid #d9dfe8;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #4a90e2;
+    }
+
+    .count-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 18px;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .small-btn {
+      width: 56px;
+      height: 56px;
+      background: #4a90e2;
+      color: #fff;
+      font-size: 30px;
+    }
+
+    .count {
+      min-width: 100px;
+      text-align: center;
+      font-size: 34px;
+      font-weight: bold;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: #f7f9fd;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat-title {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1f5fbf;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      background: #f1f6ff;
+      border-radius: 16px;
+      padding: 16px;
+      line-height: 1.7;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .success {
+      color: #14804a;
+      font-weight: bold;
+    }
+
+    .warning {
+      color: #b26a00;
+      font-weight: bold;
+    }
+
+    .danger {
+      color: #c0392b;
+      font-weight: bold;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar button {
+      flex: 1;
+      min-width: 120px;
+      height: 46px;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .export-btn {
+      background: #2d8fdd;
+    }
+
+    .import-btn {
+      background: #6f42c1;
+    }
+
+    .reset-btn {
+      background: #e55353;
+    }
+
+    .records {
+      margin-top: 26px;
+    }
+
+    .records h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .record-list {
+      background: #fafbfe;
+      border: 1px solid #e7ecf3;
+      border-radius: 16px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    .record-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #edf1f7;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .record-item:last-child {
+      border-bottom: none;
+    }
+
+    .record-date {
+      color: #333;
+    }
+
+    .record-week {
+      color: #777;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .empty {
+      padding: 18px 16px;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    .tip {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #777;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 520px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .toolbar {
+        flex-direction: column;
+      }
+
+      .toolbar button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>游泳月卡长期记录器</h1>
+    <div class="today" id="todayText"></div>
+
+    <div class="field">
+      <label class="label" for="totalPrice">月卡总价（元）</label>
+      <input id="totalPrice" type="number" value="1880" min="0" step="0.01" />
+    </div>
+
+    <div class="field">
+      <label class="label">今日游泳打卡</label>
+      <div class="count-box">
+        <button class="small-btn" onclick="removeLastRecord()">−</button>
+        <div class="count" id="count">0</div>
+        <button class="small-btn" onclick="addRecord()">+</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-title">累计已游次数</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">当前每次均价</div>
+        <div class="stat-value" id="averagePrice">0.00 元</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">本周已游次数</div>
+        <div class="stat-value" id="weeklyCount">0</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">距离回本还差</div>
+        <div class="stat-value" id="breakEvenLeft">0 次</div>
+      </div>
+
+      <div class="stat-box full">
+        <div class="stat-title">本周目标提醒</div>
+        <div class="stat-value" id="weeklyStatus" style="font-size:22px;">本周还没开始</div>
+      </div>
+    </div>
+
+    <div class="hint-box">
+      <div>回本标准：<strong>25 元 / 次</strong></div>
+      <div id="breakEvenText">还没有开始游。</div>
+      <div id="weeklyText">本周目标是游 2 次。</div>
+    </div>
+
+    <div class="toolbar">
+      <button class="export-btn" onclick="exportData()">导出记录</button>
+      <button class="import-btn" onclick="document.getElementById('importFile').click()">导入记录</button>
+      <button class="reset-btn" onclick="resetAll()">全部重置</button>
+    </div>
+
+    <input class="hidden-file" type="file" id="importFile" accept=".json" />
+
+    <div class="tip">
+      说明：按一次 + 就会记录一次游泳，并保存当前日期。  
+      每周目标按“周一到周日”统计。导出后可以备份，换设备时再导入。
+    </div>
+
+    <div class="records">
+      <h2>游泳记录</h2>
+      <div class="record-list" id="recordList">
+        <div class="empty">还没有记录。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "swim_tracker_data_v2";
+    const BREAK_EVEN_PRICE = 25;
+    const WEEKLY_TARGET = 2;
+
+    let data = {
+      totalPrice: 1880,
+      records: []
+    };
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateCN(date) {
+      const weekNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${weekNames[date.getDay()]}`;
+    }
+
+    function getWeekStart(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day; // 周一为一周开始
+      d.setDate(d.getDate() + diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function getWeekEnd(date) {
+      const start = getWeekStart(date);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      end.setHours(23, 59, 59, 999);
+      return end;
+    }
+
+    function getWeekLabel(dateStr) {
+      const d = new Date(dateStr + "T12:00:00");
+      const start = getWeekStart(d);
+      const end = getWeekEnd(d);
+      const s1 = `${start.getMonth() + 1}/${start.getDate()}`;
+      const s2 = `${end.getMonth() + 1}/${end.getDate()}`;
+      return `${s1} - ${s2}`;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+
+      try {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.totalPrice === "number" || typeof parsed.totalPrice === "string") {
+          data.totalPrice = Number(parsed.totalPrice) || 1880;
+        }
+        if (Array.isArray(parsed.records)) {
+          data.records = parsed.records;
+        }
+      } catch (e) {
+        console.error("读取数据失败：", e);
+      }
+    }
+
+    function addRecord() {
+      const today = formatDate(new Date());
+      data.records.push(today);
+      updateDisplay();
+    }
+
+    function removeLastRecord() {
+      if (data.records.length === 0) return;
+      data.records.pop();
+      updateDisplay();
+    }
+
+    function getWeeklyCount() {
+      const now = new Date();
+      const start = getWeekStart(now);
+      const end = getWeekEnd(now);
+
+      return data.records.filter(dateStr => {
+        const d = new Date(dateStr + "T12:00:00");
+        return d >= start && d <= end;
+      }).length;
+    }
+
+    function renderRecords() {
+      const recordList = document.getElementById("recordList");
+
+      if (data.records.length === 0) {
+        recordList.innerHTML = `<div class="empty">还没有记录。</div>`;
+        return;
+      }
+
+      const sortedRecords = [...data.records].reverse();
+
+      recordList.innerHTML = sortedRecords.map((dateStr, index) => {
+        return `
+          <div class="record-item">
+            <div class="record-date">第 ${data.records.length - index} 次 · ${dateStr}</div>
+            <div class="record-week">所在周：${getWeekLabel(dateStr)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateDisplay() {
+      const totalPriceInput = document.getElementById("totalPrice");
+      data.totalPrice = parseFloat(totalPriceInput.value) || 0;
+
+      const totalCount = data.records.length;
+      const weeklyCount = getWeeklyCount();
+      const average = totalCount > 0 ? data.totalPrice / totalCount : 0;
+
+      const breakEvenCount = data.totalPrice > 0 ? Math.ceil(data.totalPrice / BREAK_EVEN_PRICE) : 0;
+      const breakEvenLeft = Math.max(0, breakEvenCount - totalCount);
+
+      document.getElementById("todayText").textContent = `今天：${formatDateCN(new Date())}`;
+      document.getElementById("count").textContent = totalCount;
+      document.getElementById("totalCount").textContent = totalCount;
+      document.getElementById("averagePrice").textContent = totalCount > 0 ? `${average.toFixed(2)} 元` : "0.00 元";
+      document.getElementById("weeklyCount").textContent = weeklyCount;
+      document.getElementById("breakEvenLeft").textContent = `${breakEvenLeft} 次`;
+
+      const breakEvenText = document.getElementById("breakEvenText");
+      if (totalCount === 0) {
+        breakEvenText.innerHTML = `还没有开始游。按 <strong>25 元/次</strong> 计算，至少要游 <strong>${breakEvenCount} 次</strong> 才算回本。`;
+      } else if (breakEvenLeft > 0) {
+        breakEvenText.innerHTML = `按 <strong>25 元/次</strong> 算，你至少要游 <strong>${breakEvenCount} 次</strong> 才算回本，现在还差 <strong class="warning">${breakEvenLeft} 次</strong>。`;
+      } else {
+        breakEvenText.innerHTML = `你已经达到 <strong class="success">回本线</strong> 了。现在每多游一次，心理上都会更赚一点。`;
+      }
+
+      const weeklyStatus = document.getElementById("weeklyStatus");
+      const weeklyText = document.getElementById("weeklyText");
+
+      if (weeklyCount >= WEEKLY_TARGET) {
+        weeklyStatus.innerHTML = `<span class="success">本周任务完成</span>`;
+        weeklyText.innerHTML = `本周目标是游 <strong>2 次</strong>，你这周已经游了 <strong>${weeklyCount} 次</strong>，已完成。`;
+      } else {
+        const left = WEEKLY_TARGET - weeklyCount;
+        weeklyStatus.innerHTML = `<span class="warning">还差 ${left} 次</span>`;
+        weeklyText.innerHTML = `本周目标是游 <strong>2 次</strong>，你这周已经游了 <strong>${weeklyCount} 次</strong>，还差 <strong>${left} 次</strong>。`;
+      }
+
+      renderRecords();
+      saveData();
+    }
+
+    function exportData() {
+      const exportObj = {
+        totalPrice: data.totalPrice,
+        records: data.records,
+        exportTime: new Date().toISOString()
+      };
+
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `游泳记录备份_${formatDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+
+          if (!Array.isArray(imported.records)) {
+            alert("导入失败：文件格式不对。");
+            return;
+          }
+
+          data.totalPrice = Number(imported.totalPrice) || 1880;
+          data.records = imported.records.filter(item => typeof item === "string");
+
+          document.getElementById("totalPrice").value = data.totalPrice;
+          updateDisplay();
+          alert("导入成功。");
+        } catch (err) {
+          alert("导入失败：不是有效的 JSON 文件。");
+        }
+      };
+
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetAll() {
+      const confirmed = confirm("确定要全部清空吗？包括总价和所有游泳记录。");
+      if (!confirmed) return;
+
+      data = {
+        totalPrice: 1880,
+        records: []
+      };
+
+      document.getElementById("totalPrice").value = 1880;
+      updateDisplay();
+    }
+
+    document.getElementById("totalPrice").addEventListener("input", updateDisplay);
+    document.getElementById("importFile").addEventListener("change", importData);
+
+    loadData();
+    document.getElementById("totalPrice").value = data.totalPrice;
+    updateDisplay();
+  </script>
+</body>
+</html>
